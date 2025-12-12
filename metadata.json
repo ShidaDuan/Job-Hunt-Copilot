@@ -1,0 +1,5 @@
+{
+  "name": "Job Hunt Copilot",
+  "description": "A comprehensive dashboard for navigating the job market, featuring application tracking visualization, AI-powered resume matching, and mock interview analysis using Gemini 3 Pro.",
+  "requestFramePermissions": []
+}
