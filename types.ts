@@ -62,6 +62,18 @@ export interface SankeyNode {
   color: string;
 }
 
+export interface TailoredProject {
+  title: string;
+  bullet_points: string[];
+}
+
+export interface AnalysisResult {
+  score: number;
+  improvements: string[];
+  tailored_projects: TailoredProject[];
+  optimized_skills: string[];
+}
+
 export interface TargetedJob {
   id: string;
   company: string;

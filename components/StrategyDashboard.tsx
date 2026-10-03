@@ -102,7 +102,7 @@ const timeAgo = (dateString: string) => {
   return `${Math.floor(diff / 7)}w ago`;
 };
 
-const RenderCard: React.FC<{ app: any; onSelect: (app: any) => void }> = ({ app, onSelect }) => {
+const RenderCard: React.FC<{ app: Application; onSelect: (app: Application) => void }> = ({ app, onSelect }) => {
   const isOffer = app.status === 'Offer';
   return (
     <div onClick={() => onSelect(app)} className={`p-4 rounded-lg border shadow-sm transition-all cursor-pointer group relative overflow-hidden ${isOffer ? 'bg-gradient-to-r from-emerald-50 to-yellow-50 border-green-400 shadow-lg shadow-green-100 hover:shadow-xl' : 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md'} ${app.nextInterview ? 'border-yellow-300 ring-1 ring-yellow-50' : ''}`}>

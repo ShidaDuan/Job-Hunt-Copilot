@@ -194,7 +194,7 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setIsDemo(true);
   }, []);
 
-  const addApplication = (newApp: any) => {
+  const addApplication = (newApp: Omit<Application, 'id' | 'dateApplied' | 'lastUpdated' | 'interviewRounds' | 'chatHistory'>) => {
     const defaultRounds: InterviewRound[] = [
       { id: crypto.randomUUID(), roundNumber: 1, title: 'HR Screen', status: 'Pending', date: '', prepNotes: '', feedbackNotes: '' },
       { id: crypto.randomUUID(), roundNumber: 2, title: 'Technical Screen', status: 'Pending', date: '', prepNotes: '', feedbackNotes: '' },
@@ -215,7 +215,7 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       dateApplied: new Date().toISOString().split('T')[0],
       lastUpdated: new Date().toISOString().split('T')[0],
       keywords: newApp.keywords || [],
-      interviewRounds: newApp.interviewRounds || defaultRounds,
+      interviewRounds: defaultRounds,
       chatHistory: []
     };
     setApplications(prev => [app, ...prev]);

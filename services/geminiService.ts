@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { ChatMessage, FitDimension } from "../types"; 
+import { AnalysisResult, ChatMessage, FitDimension } from "../types";
 
 // --- ARCHITECTURE CONFIG ---
 export const AI_CONFIG = {
@@ -8,10 +8,10 @@ export const AI_CONFIG = {
     temperature: 0.0,
     desc: "Fast reasoning for scoring and extraction" 
   },
-  resumeRewriter: { 
-    model: "gemini-3-pro-preview", 
+  resumeRewriter: {
+    model: "gemini-2.5-pro",
     temperature: 0.2,
-    desc: "High creativity for writing and latex generation" 
+    desc: "High-capability model for writing and LaTeX generation"
   },
   chatCoach: { 
     model: "gemini-2.5-flash", 
@@ -20,10 +20,13 @@ export const AI_CONFIG = {
   },
 };
 
+// NOTE (prototype): The API key is inlined into the client bundle at build time via vite.config.ts.
+// In a production deployment, Gemini requests should be proxied through a server-side API layer
+// so that provider credentials are never shipped to the browser.
 const getClient = () => {
   const apiKey = process.env.API_KEY;
   if (!apiKey) {
-    throw new Error("API Key not found in environment variables");
+    throw new Error("GEMINI_API_KEY is not set. Copy .env.example to .env.local and add your key.");
   }
   return new GoogleGenAI({ apiKey });
 };
@@ -55,7 +58,10 @@ export const extractJobKeywords = async (jdText: string): Promise<string[]> => {
       config: { temperature: temperature, responseMimeType: "application/json", responseSchema: { type: Type.ARRAY, items: { type: Type.STRING } } }
     });
     return JSON.parse(response.text || "[]");
-  } catch (error) { return ["Analysis Failed"]; }
+  } catch (error) {
+    console.error("extractJobKeywords failed:", error);
+    return ["Analysis Failed"];
+  }
 };
 
 export const calculateQuickFit = async (resumeText: string, jdText: string): Promise<{ score: number; key_match_reason: string; missing_skills: string[]; fitAnalysis: FitDimension[] }> => {
@@ -165,7 +171,7 @@ export const extractTextFromPDF = async (base64Data: string): Promise<string> =>
 export const tailorResumeToJD = async (sourceResume: string, jdText: string): Promise<string> => {
   const ai = getClient();
   const { model, temperature } = AI_CONFIG.resumeRewriter; 
-  const prompt = `You are an expert Resume Strategist and LaTeX pesetter.\nYour operating mode is "PrecisionTy Alignment" (The Sniper Approach).\n\nGOAL: Rewrite Source Resume Content to target JD using "Semantic Mapping".\n\nSource: ${sourceResume}\nJD: ${jdText}\n\nRULES:\n1. SEMANTIC MAPPING: Replace generic terms with JD specific terminology.\n2. STRICT STAR: Context, Impact (placeholders if needed), Tone.\n3. TRUTH: Do not invent experience.\n4. FORMAT: Output VALID LaTeX code. Escape special chars. Return ONLY raw LaTeX.`;
+  const prompt = `You are an expert Resume Strategist and LaTeX typesetter.\nYour operating mode is "Precision Alignment" (The Sniper Approach).\n\nGOAL: Rewrite Source Resume Content to target JD using "Semantic Mapping".\n\nSource: ${sourceResume}\nJD: ${jdText}\n\nRULES:\n1. SEMANTIC MAPPING: Replace generic terms with JD specific terminology.\n2. STRICT STAR: Context, Impact (placeholders if needed), Tone.\n3. TRUTH: Do not invent experience.\n4. FORMAT: Output VALID LaTeX code. Escape special chars. Return ONLY raw LaTeX.`;
   try {
     const response = await ai.models.generateContent({
       model: model,
@@ -194,7 +200,7 @@ export const refineExistingResume = async (currentResume: string, jdText: string
   } catch (error) { throw new Error("Failed to refine resume."); }
 };
 
-export const analyzeResumeWithJD = async (resumeBase64: string, resumeMimeType: string, jobDescription: string, projectMasterList?: string): Promise<{ data: any; isFallback: boolean }> => {
+export const analyzeResumeWithJD = async (resumeBase64: string, resumeMimeType: string, jobDescription: string, projectMasterList?: string): Promise<{ data: AnalysisResult; isFallback: boolean }> => {
   const ai = getClient();
   const { model } = AI_CONFIG.resumeRewriter;
   const prompt = `Compare Resume vs JD.\nJD: ${jobDescription}\n${projectMasterList ? `Project List: ${projectMasterList}` : ''}\nOutput JSON: { score: number, improvements: string[], tailored_projects: [{title, bullet_points[]}], optimized_skills: string[] }`;
@@ -244,8 +250,9 @@ export const analyzeImportedResume = async (filename: string, base64Data: string
         text = text.replace(/^```[a-z]*\n/i, "").replace(/\n```$/, "");
     }
     return JSON.parse(text);
-  } catch (error) { 
-    return { company: inferredCompany || "Imported", role: inferredRole || "Unknown", skills: [], cvText: "" }; 
+  } catch (error) {
+    console.error("analyzeImportedResume failed:", error);
+    return { company: inferredCompany || "Imported", role: inferredRole || "Unknown", skills: [], cvText: "" };
   }
 };
 

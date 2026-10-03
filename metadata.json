@@ -1,5 +1,5 @@
 {
   "name": "Job Hunt Copilot",
-  "description": "A comprehensive dashboard for navigating the job market, featuring application tracking visualization, AI-powered resume matching, and mock interview analysis using Gemini 3 Pro.",
+  "description": "An LLM-powered research and decision platform that converts unstructured inputs — resumes, job descriptions, and PDFs — into structured, scored, decision-ready outputs using Gemini 2.5 Pro and Flash.",
   "requestFramePermissions": []
 }

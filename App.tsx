@@ -83,7 +83,7 @@ const SidebarContent = ({
           <p className="text-xs text-slate-400 mb-2">Powered by</p>
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-            Gemini 3 Pro
+            Gemini 2.5 Pro
           </div>
           {isDemo && (
              <div className="mt-2 text-[10px] text-yellow-500/80 bg-yellow-500/10 px-2 py-1 rounded border border-yellow-500/20">

@@ -8,7 +8,7 @@ import {
   refineExistingResume,
   Modification 
 } from '../services/geminiService';
-import { TargetedJob } from '../types';
+import { AnalysisResult, TailoredProject, TargetedJob } from '../types';
 import { useJobContext } from '../contexts/JobContext';
 import { 
   Upload, FileText, Plus, Save, Download, RefreshCw, 
@@ -26,7 +26,7 @@ export const ResumeMatcher: React.FC = () => {
   // PDF Scanner State
   const [quickFile, setQuickFile] = useState<File | null>(null);
   const [quickJD, setQuickJD] = useState('');
-  const [quickResult, setQuickResult] = useState<any>(null);
+  const [quickResult, setQuickResult] = useState<AnalysisResult | null>(null);
   const [isQuickFallback, setIsQuickFallback] = useState(false);
   
   // Source Tailor State
@@ -411,7 +411,7 @@ export const ResumeMatcher: React.FC = () => {
                        {quickResult.tailored_projects && (
                          <div className="mt-4">
                            <h4 className="font-semibold text-slate-700 mb-2">Tailored Content Suggestions</h4>
-                           {quickResult.tailored_projects.map((p: any, i: number) => (
+                           {quickResult.tailored_projects.map((p: TailoredProject, i: number) => (
                              <div key={i} className="bg-blue-50 p-3 rounded border border-blue-100 mb-2">
                                <div className="font-bold text-sm text-blue-900">{p.title}</div>
                                <ul className="list-disc list-inside text-xs text-blue-800 mt-1">
